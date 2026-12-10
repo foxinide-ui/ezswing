@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.kanha.ezswim.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["PlayerUpdateSwimmingMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
