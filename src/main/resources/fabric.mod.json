@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "ezswim",
+  "version": "${version}",
+  "name": "EZ Swim",
+  "description": "Keeps the swimming pose alive in the surface band so you stop bobbing up and losing sprint-swim.",
+  "authors": ["Kanha"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.kanha.ezswim.EzSwim"]
+  },
+  "mixins": ["ezswim.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
