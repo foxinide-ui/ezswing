@@ -1,6 +1,6 @@
 package dev.kanha.ezswim;
 
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.entity.player.PlayerEntity;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -11,13 +11,13 @@ import java.util.WeakHashMap;
  */
 public final class SwimState {
 
-    private static final Map<Player, SwimState> STORE = new WeakHashMap<>();
+    private static final Map<PlayerEntity, SwimState> STORE = new WeakHashMap<>();
 
     public int graceTicks;
     public int outOfWaterTicks;
     public boolean wasSwimming;
 
-    public static SwimState of(Player player) {
+    public static SwimState of(PlayerEntity player) {
         return STORE.computeIfAbsent(player, p -> new SwimState());
     }
 
