@@ -2,31 +2,31 @@ package dev.kanha.ezswim.mixin;
 
 import dev.kanha.ezswim.EzSwimConfig;
 import dev.kanha.ezswim.SwimState;
-import net.minecraft.core.BlockPos;
-import net.minecraft.tags.FluidTags;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(Player.class)
+@Mixin(PlayerEntity.class)
 public abstract class PlayerUpdateSwimmingMixin {
 
     /**
      * Vanilla decides:
-     *   enter pose -> sprinting && eye under water
+     *   enter pose -> sprinting && eye submerged
      *   stay in pose -> sprinting && touching water
      * The second check is what pops you upright the instant your body clears the surface.
      * We replace the whole method with a version that tolerates a band above the water line.
      */
     @Inject(method = "updateSwimming", at = @At("HEAD"), cancellable = true)
     private void ezswim$holdPose(CallbackInfo ci) {
-        Player self = (Player) (Object) this;
+        PlayerEntity self = (PlayerEntity) (Object) this;
         SwimState st = SwimState.of(self);
 
-        if (self.isSpectator() || self.isPassenger() || self.isSleeping()) {
+        if (self.isSpectator() || self.hasVehicle() || self.isSleeping()) {
             st.reset();
             return; // let vanilla handle it
         }
@@ -45,7 +45,7 @@ public abstract class PlayerUpdateSwimmingMixin {
         }
 
         boolean sprinting = self.isSprinting();
-        boolean releaseHeld = EzSwimConfig.releaseOnSneak && self.isShiftKeyDown();
+        boolean releaseHeld = EzSwimConfig.releaseOnSneak && self.isSneaking();
 
         if (self.isSwimming()) {
             if (band && sprinting && !releaseHeld) {
@@ -58,7 +58,7 @@ public abstract class PlayerUpdateSwimmingMixin {
                 self.setSwimming(false);
             }
         } else {
-            boolean canEnter = band && (self.isUnderWater() || self.isInWater() || st.wasSwimming);
+            boolean canEnter = band && (self.isSubmergedInWater() || self.isTouchingWater() || st.wasSwimming);
             if (canEnter && sprinting && !releaseHeld) {
                 self.setSwimming(true);
                 st.graceTicks = EzSwimConfig.stickyTicks;
@@ -74,15 +74,15 @@ public abstract class PlayerUpdateSwimmingMixin {
      * a water block. That tolerance is the whole trick: eye clears the surface,
      * feet still "belong" to the water, pose survives.
      */
-    private static boolean ezswim$inSurfaceBand(Player player) {
-        if (player.isInWater() || player.isUnderWater()) return true;
+    private static boolean ezswim$inSurfaceBand(PlayerEntity player) {
+        if (player.isTouchingWater() || player.isSubmergedInWater()) return true;
 
-        Level level = player.level();
-        BlockPos feet = player.blockPosition();
+        World world = player.getWorld();
+        BlockPos feet = player.getBlockPos();
         int reach = EzSwimConfig.blocksAboveWater;
 
         for (int i = 0; i <= reach; i++) {
-            if (level.getFluidState(feet.below(i)).is(FluidTags.WATER)) return true;
+            if (world.getFluidState(feet.down(i)).isIn(FluidTags.WATER)) return true;
         }
         return false;
     }
