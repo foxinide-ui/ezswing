@@ -11,7 +11,7 @@ public class EzSwim implements ModInitializer {
     @Override
     public void onInitialize() {
         EzSwimConfig.load();
-        LOG.info("[EZSwim] loaded — sticky={} band={} grace={}",
+        LOG.info("[EZSwim] loaded - sticky={} band={} grace={}",
                 EzSwimConfig.stickyTicks,
                 EzSwimConfig.blocksAboveWater,
                 EzSwimConfig.exitGraceTicks);
