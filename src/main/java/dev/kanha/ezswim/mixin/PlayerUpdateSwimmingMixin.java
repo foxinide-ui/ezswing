@@ -77,7 +77,7 @@ public abstract class PlayerUpdateSwimmingMixin {
     private static boolean ezswim$inSurfaceBand(PlayerEntity player) {
         if (player.isTouchingWater() || player.isSubmergedInWater()) return true;
 
-        World world = player.getWorld();
+        World world = player.getEntityWorld();
         BlockPos feet = player.getBlockPos();
         int reach = EzSwimConfig.blocksAboveWater;
 
